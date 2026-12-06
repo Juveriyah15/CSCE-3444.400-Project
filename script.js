@@ -143,14 +143,36 @@ async function renderJoined() {
 function joinGroup(id){
   const g=groups.find(x=>x.id===id); if(!g)return;
   g.joined=true;g.members++;
+  const leftIdx = groupsLeftList.findIndex(x => x.id === id);
+  if(leftIdx !== -1) groupsLeftList.splice(leftIdx, 1);
   addNotification('Joined group','You joined '+g.name+'.');
-  renderGroups();toast('Joined '+g.name+'.');
+  renderGroups();renderLeftGroups();toast('Joined '+g.name+'.');
 }
 function leaveGroup(id){
   const g=groups.find(x=>x.id===id); if(!g)return;
   g.joined=false;g.members=Math.max(0,g.members-1);
+  if(!groupsLeftList.some(x => x.id === id)) groupsLeftList.push(g);
   addNotification('Left group','You left '+g.name+'.');
-  renderGroups();renderJoined();toast('Left '+g.name+'.');
+  renderGroups();renderJoined();renderLeftGroups();toast('Left '+g.name+'.');
+}
+function renderLeftGroups(){
+  const list=document.getElementById('leftList');
+  if(!list) return;
+  list.innerHTML=groupsLeftList.length ? groupsLeftList.map(g=>`
+    <div class="group-card">
+      <div class="group-row">
+        <div class="group-icon">👥</div>
+        <div>
+          <div class="group-name">${g.name}</div>
+          <div class="group-meta">${g.members} members • ${g.category==='course'?'Course':'Hobby'}</div> 
+        </div>
+      </div>
+      <div class="helper" style="margin-top:9px">${g.desc}</div>
+      <div class="group-actions">
+        <button class="join-btn" onclick="joinGroup(${g.id})">REJOIN</button>
+      </div>
+    </div>
+  `).join('') : '<div class="empty">You have not left any groups yet.</div>';
 }
 function saveProfile(){
   const name=document.getElementById('profileName').value.trim();
