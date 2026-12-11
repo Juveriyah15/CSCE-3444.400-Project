@@ -572,7 +572,7 @@ foundGroup.members.forEach(memberEmail => {
         title: `Announcement in ${foundGroup.name}`,
         message: message.trim(),
         read: false,
-        createdAt: new Data()
+        createdAt: new Date()
     });
 });
 
